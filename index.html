@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat - Ollama</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>AI Chat</h1>
+            </div>
+            <div class="status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Подключение...</span>
+            </div>
+        </header>
+
+        <!-- История чата -->
+        <div class="chat-container">
+            <div class="chat-history" id="chatHistory">
+                <!-- Сообщения будут здесь -->
+                <div class="message ai-message">
+                    <div class="avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="content">
+                        <div class="text">Привет! Я локальный AI на модели qwen2.5:7b. Чем могу помочь?</div>
+                        <div class="timestamp">Только что</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель ввода -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <textarea 
+                    id="messageInput" 
+                    placeholder="Введите сообщение..." 
+                    rows="1"
+                    oninput="autoResize(this)"
+                ></textarea>
+                <button id="sendButton" class="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="controls">
+                <button id="clearBtn" class="icon-btn" title="Очистить чат">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button id="copyBtn" class="icon-btn" title="Копировать историю">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button id="settingsBtn" class="icon-btn" title="Настройки">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Уведомления -->
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <!-- Подключаем скрипт -->
+    <script src="script.js"></script>
+</body>
+</html>
