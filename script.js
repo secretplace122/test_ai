@@ -1,7 +1,7 @@
 class AIChat {
     constructor() {
-        this.API_URL = 'http://localhost:8000/chat';
-        this.HEALTH_URL = 'http://localhost:8000/health';
+        this.API_URL = 'https://omissions-monday-merit-drill.trycloudflare.com/chat';
+        this.HEALTH_URL = 'https://omissions-monday-merit-drill.trycloudflare.com/health';
         this.chatHistory = document.getElementById('chatHistory');
         this.messageInput = document.getElementById('messageInput');
         this.sendButton = document.getElementById('sendButton');
@@ -10,22 +10,22 @@ class AIChat {
         this.clearBtn = document.getElementById('clearBtn');
         this.copyBtn = document.getElementById('copyBtn');
         this.settingsBtn = document.getElementById('settingsBtn');
-        
+
         this.isConnected = false;
         this.isTyping = false;
-        
+
         this.init();
     }
-    
+
     init() {
         this.checkConnection();
         this.setupEventListeners();
         this.autoFocusInput();
-        
+
         // Проверяем соединение каждые 30 секунд
         setInterval(() => this.checkConnection(), 30000);
     }
-    
+
     async checkConnection() {
         try {
             const response = await fetch(this.HEALTH_URL);
@@ -38,18 +38,18 @@ class AIChat {
             this.setConnected(false);
         }
     }
-    
+
     setConnected(status) {
         this.isConnected = status;
         this.statusDot.className = status ? 'status-dot connected' : 'status-dot';
         this.statusText.textContent = status ? 'Подключено' : 'Отключено';
         this.sendButton.disabled = !status;
-        
+
         if (!status) {
             this.showNotification('Сервер недоступен. Проверьте запуск Ollama и API.', 'error');
         }
     }
-    
+
     setupEventListeners() {
         // Отправка сообщения
         this.sendButton.addEventListener('click', () => this.sendMessage());
@@ -59,22 +59,22 @@ class AIChat {
                 this.sendMessage();
             }
         });
-        
+
         // Кнопки управления
         this.clearBtn.addEventListener('click', () => this.clearChat());
         this.copyBtn.addEventListener('click', () => this.copyChatHistory());
         this.settingsBtn.addEventListener('click', () => this.showSettings());
     }
-    
+
     autoFocusInput() {
         setTimeout(() => {
             this.messageInput.focus();
         }, 100);
     }
-    
+
     async sendMessage() {
         const message = this.messageInput.value.trim();
-        
+
         if (!message) return;
         if (!this.isConnected) {
             this.showNotification('Ошибка подключения к серверу', 'error');
@@ -84,17 +84,17 @@ class AIChat {
             this.showNotification('Подождите, ответ генерируется...', 'warning');
             return;
         }
-        
+
         // Добавляем сообщение пользователя
         this.addMessage(message, 'user');
         this.messageInput.value = '';
         this.autoResize(this.messageInput);
-        
+
         // Показываем индикатор "печатает"
         this.showTypingIndicator();
         this.isTyping = true;
         this.sendButton.disabled = true;
-        
+
         try {
             const response = await fetch(this.API_URL, {
                 method: 'POST',
@@ -106,25 +106,25 @@ class AIChat {
                     model: 'qwen2.5:7b'
                 })
             });
-            
+
             if (!response.ok) {
                 throw new Error(`Ошибка сервера: ${response.status}`);
             }
-            
+
             const data = await response.json();
-            
+
             // Убираем индикатор "печатает"
             this.removeTypingIndicator();
-            
+
             // Добавляем ответ AI
             if (data.response) {
                 this.addMessage(data.response, 'ai');
             } else if (data.error) {
                 this.addMessage(`Ошибка: ${data.error}`, 'ai');
             }
-            
+
             this.scrollToBottom();
-            
+
         } catch (error) {
             this.removeTypingIndicator();
             this.addMessage(`Не удалось получить ответ: ${error.message}`, 'ai');
@@ -135,13 +135,13 @@ class AIChat {
             this.messageInput.focus();
         }
     }
-    
+
     addMessage(text, sender) {
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${sender}-message`;
-        
-        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        
+
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
         messageDiv.innerHTML = `
             <div class="avatar">
                 <i class="fas fa-${sender === 'user' ? 'user' : 'robot'}"></i>
@@ -151,11 +151,11 @@ class AIChat {
                 <div class="timestamp">${time}</div>
             </div>
         `;
-        
+
         this.chatHistory.appendChild(messageDiv);
         this.scrollToBottom();
     }
-    
+
     showTypingIndicator() {
         const typingDiv = document.createElement('div');
         typingDiv.id = 'typingIndicator';
@@ -172,7 +172,7 @@ class AIChat {
                 </div>
             </div>
         `;
-        
+
         // Стили для индикатора печати
         const style = document.createElement('style');
         style.textContent = `
@@ -197,21 +197,21 @@ class AIChat {
             }
         `;
         document.head.appendChild(style);
-        
+
         this.chatHistory.appendChild(typingDiv);
         this.scrollToBottom();
     }
-    
+
     removeTypingIndicator() {
         const indicator = document.getElementById('typingIndicator');
         if (indicator) {
             indicator.remove();
         }
     }
-    
+
     clearChat() {
         if (this.chatHistory.children.length <= 1) return;
-        
+
         if (confirm('Очистить всю историю чата?')) {
             const aiMessage = this.chatHistory.children[0];
             this.chatHistory.innerHTML = '';
@@ -219,21 +219,21 @@ class AIChat {
             this.showNotification('История чата очищена', 'success');
         }
     }
-    
+
     async copyChatHistory() {
         let text = '';
         const messages = this.chatHistory.querySelectorAll('.message');
-        
+
         messages.forEach(msg => {
             const isAI = msg.classList.contains('ai-message');
             const textElem = msg.querySelector('.text');
             const timeElem = msg.querySelector('.timestamp');
-            
+
             if (textElem && timeElem) {
                 text += `${isAI ? 'AI' : 'Вы'} (${timeElem.textContent}): ${textElem.textContent}\n\n`;
             }
         });
-        
+
         try {
             await navigator.clipboard.writeText(text);
             this.showNotification('История скопирована в буфер', 'success');
@@ -241,36 +241,36 @@ class AIChat {
             this.showNotification('Не удалось скопировать', 'error');
         }
     }
-    
+
     showSettings() {
         const settings = `
 API URL: ${this.API_URL}
 Модель: qwen2.5:7b
 Статус: ${this.isConnected ? 'Подключено' : 'Отключено'}
         `.trim();
-        
+
         alert(settings);
     }
-    
+
     showNotification(message, type = 'info') {
         const notification = document.getElementById('notification');
         notification.textContent = message;
         notification.className = `notification show ${type}`;
-        
+
         setTimeout(() => {
             notification.classList.remove('show');
         }, 3000);
     }
-    
+
     scrollToBottom() {
         this.chatHistory.scrollTop = this.chatHistory.scrollHeight;
     }
-    
+
     autoResize(textarea) {
         textarea.style.height = 'auto';
         textarea.style.height = (textarea.scrollHeight) + 'px';
     }
-    
+
     escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
@@ -279,7 +279,7 @@ API URL: ${this.API_URL}
 }
 
 // Автоматическое изменение высоты textarea
-window.autoResize = function(textarea) {
+window.autoResize = function (textarea) {
     textarea.style.height = 'auto';
     textarea.style.height = (textarea.scrollHeight) + 'px';
 };
